@@ -11,26 +11,16 @@
 - Static runtime URLs: 13/13.
 - Browser E2E attempted but compatible Chromium unavailable. Live user deployment not inspected; stale mixed modules are a hypothesis, not a confirmed cause.
 
-## v1.0 Visual Update 2（2026-12-04）
-- `npm test`: 30/30，原 21 個測試保留、新增 9 個（插值、A*、資源耗盡、王國序號、建築支付、160 日自然採集及建設、氣候及存檔、低體力龍族、固定 tick 確定性）。Worker 測試新增真實 resource/weather 指令。
-- `python tests/static.py`: 22/22，含 3 張 PNG atlas 實際 HTTP、PNG 尺寸、MIME、GitHub Pages 子路徑。
-- `node --check`：src/data 內 JavaScript 全數通過。
-- Browser：Playwright 預設 Chromium 缺失；指定 /usr/bin/chromium 啟動成功但本機頁面被 ERR_BLOCKED_BY_ADMINISTRATOR 封鎖。未完成 UI、動畫實際畫面、IndexedDB 和 FPS 驗收。增補 browser.py 的圖示、生成、資源、降雨、建國操作流程，CI 尚未執行。
-- 原規格保留。尚未實測使用者網站；尚未通過完整 v1.0 驗收。
+## Life preview — 2026-12-04
 
-## Visual3 regression (2026-12-05)
-- Original Visual2 with the new UI smoke test: FAIL reproduced `Cannot read properties of undefined (reading 'length')` at amountAt -> drawLife -> frame, with frame invoked before first Worker message.
-- Visual3: `npm test` 31/31 PASS, including actual main module, worker_threads adapter for browser Worker, minimal DOM/Canvas adapter, pre-world animation frame, brush, terrain draw commands, random world creation and latest inspection. This is not a real browser pixel test.
-- `python tests/static.py`: PASS 22 static runtime URLs and three sprite atlases.
-- Browser test includes actual Canvas pixel assertion, but local Playwright Chromium executable is missing; real-browser acceptance NOT RUN. GitHub Pages not deployed from this environment.
+- `npm test`：27/27 通過。新增可達採集路徑、禁止斜穿、再生/礦物耗盡、建築與武器、存檔續跑和遷移、王國編號及 10× 插值測試。
+- `python3 tests/static.py`：19 個靜態 URL 的 MIME 與專案子路徑均通過。
+- `CHROMIUM_PATH=/usr/bin/chromium python3 tests/browser.py`：四種尺寸、筆刷及復原、相機、速度、IndexedDB、JSON 匯入匯出全部通過。生命預覽涵蓋 34 種像素圖、圖示選單、礦點放置、10× 地面生物繪圖更新、建國、施工、領土顯示、首都定位及雙語操作。
+- 雲機短測：Debian 13、AMD EPYC 9V74、headless Chromium 156.0.8078.79、1440×900、256² 完整世界（Seed `world`），每段 5 秒。1×（95 生物）與 10×（108 生物）各記錄 301 個畫面間隔，平均都是 16.67 ms，p95 分別為 16.7 ms、16.8 ms，實際倍率分別為 1.0×、10.0×。
+- 完整壓測矩陣、軍事/災害驗收與真實 Pages 部署待驗證。
 
 ## War preview — 2026-12-05
 
 - `npm test`：32/32 通過。包含居民撤離後仍阻擋占領、近戰追擊、存檔中的投射物、停戰取消傷害、地形掩蔽、武器製造及居民探索。
 - `python3 tests/static.py`：22 個靜態 URL 通過。
 - Chromium 端對端測試通過。驗證地圖畫出長弓與脈衝槍特效、事件列記錄具名擊敗與城市易主，並確認住宅、議事廳、鐵匠鋪圖形各異。
-
-## Visual + War 合併驗證
-- `npm test`：42/42 通過。
-- `python3 tests/static.py`：33 個靜態 URL 與 3 張圖集通過。
-- `CHROMIUM_PATH=/usr/bin/chromium python3 tests/browser.py`：通過。涵蓋 Visual3 素材、氣候、生成、存檔，及戰爭版長弓／能量彈道、擊敗事件與駐守占領。

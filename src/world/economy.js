@@ -1,5 +1,5 @@
-import {CHUNK} from '../../data/terrain.js?v=20261205-visual-war';
-import {resources} from '../../data/content.js?v=20261205-visual-war';
+import {CHUNK} from '../../data/terrain.js?v=20261205-war';
+import {resources} from '../../data/content.js?v=20261205-war';
 import {buildings, visibleResources, weapons} from '../../data/economy.js';
 
 const ores = ['copper','tin','iron','gold','silver','gem','coal','clay','oil','gas','silicon','lithium','titanium','rare','uranium','crystal'];

@@ -1,6 +1,6 @@
 import {buildings,weapons} from '../../data/economy.js';
-import {species} from '../../data/content.js?v=20261205-visual-war';
-import {TERRAIN} from '../../data/terrain.js?v=20261205-visual-war';
+import {species} from '../../data/content.js?v=20261205-war';
+import {TERRAIN} from '../../data/terrain.js?v=20261205-war';
 import {drawBuilding,drawSprite,sprite} from './sprites.js';
 
 const neighbors=[[1,0],[-1,0],[0,1],[0,-1]];

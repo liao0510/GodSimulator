@@ -24,7 +24,6 @@ with sync_playwright() as p:
     print('PASS W01: all four sizes, initial deep sea and pause')
     b=page.locator('#map').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
     page.click('[data-terrain="3"]');page.mouse.click(x,y);page.wait_for_function("document.querySelector('#tileName').textContent==='平原'")
-    page.wait_for_function("""()=>{const c=document.querySelector('#map'),g=c.getContext('2d');const d=g.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;return d[1]>d[0]&&d[1]>d[2]}""")
     page.click('#raise');page.mouse.click(x,y);page.wait_for_function("document.querySelector('#tileHeight').textContent==='45 m'")
     page.click('#river');page.mouse.click(x,y);page.wait_for_function("document.querySelector('#tileHeight').textContent==='0 m'")
     page.click('#undo');page.wait_for_function("document.querySelector('#tileHeight').textContent==='45 m'")
@@ -41,23 +40,60 @@ with sync_playwright() as p:
         page.locator('#file').set_input_files(str(path));page.wait_for_function("!document.querySelector('#saveDialog').open")
         page.click('#saves');page.click('#loadLocal');page.wait_for_function("!document.querySelector('#saveDialog').open")
     print('PASS early storage: IndexedDB, JSON export/import/load, language switch')
-    # Actual controls and atlas requests, not only simulated engine commands.
-    page.click('#new');page.select_option('#size','128');page.select_option('#generation','blank');page.click('#newForm button[type=submit]');page.wait_for_function("document.querySelector('#mapSize').textContent==='128 × 128'")
-    b=page.locator('#map').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
-    page.locator('#brush').evaluate("e=>{e.value=32;e.dispatchEvent(new Event('input'))}");page.click('[data-terrain="3"]');page.mouse.click(x,y);page.wait_for_function("document.querySelector('#tileName').textContent==='平原'")
-    page.locator('#brush').evaluate("e=>{e.value=5;e.dispatchEvent(new Event('input'))}");page.click('[data-i="species"]');assert page.locator('#palette .art-icon').count()==11
-    page.locator('#spawnCount').fill('10');page.locator('#palette button').filter(has_text='人類').click();page.mouse.click(x,y);page.wait_for_function("Number(document.querySelector('#popCount').textContent)>0")
-    page.click('[data-i="resources"]');assert page.locator('#palette .menu-icon').count()==25
-    page.locator('#palette button').filter(has_text='木材').click();page.mouse.click(x,y)
-    page.click('#select');page.mouse.click(x,y);page.wait_for_function("document.querySelector('#tileResources').textContent.includes('木材 500')")
-    page.click('[data-i="climate"]');page.locator('#palette button').filter(has_text='降雨').click();page.mouse.click(x,y)
-    page.click('[data-speed="10"]');page.wait_for_function("Number(document.querySelector('#nationCount').textContent)>0",timeout=20000)
-    page.click('[data-speed="0"]');assert page.locator('#territory').evaluate("e=>e.classList.contains('active')")
-    assert page.evaluate("async()=>{let paths=['./assets/creatures.png','./assets/objects.png','./assets/icons.png'];return (await Promise.all(paths.map(async p=>{let i=new Image();i.src=p;await i.decode();return i.naturalWidth>0}))).every(Boolean)}")
-    print('PASS visual2: actual toolbar spawn, resource, weather, atlas loading and founding')
-
     page.reload();page.wait_for_function("document.querySelector('#tileHeight').textContent==='-120 m'");assert not errors,errors;assert not external,external
     print('PASS G01: reload and no external runtime requests')
+    page.click('#square')
+    page.locator('#brush').evaluate("e=>{e.value=64;e.dispatchEvent(new Event('input'))}")
+    page.click('[data-terrain="4"]')
+    box=page.locator('#map').bounding_box()
+    x=box['x']+box['width']/2;y=box['y']+box['height']/2
+    page.mouse.click(x,y)
+    page.wait_for_function("document.querySelector('#tileName').textContent==='森林'")
+    page.click('button[data-i="resources"]')
+    assert page.locator('#palette button .option-icon').count()==25
+    page.locator('#palette button').filter(has_text='鐵礦').click()
+    page.mouse.click(x+19,y)
+    page.wait_for_function("document.querySelector('#tileResources').textContent.includes('鐵礦 · 500')")
+    page.click('button[data-i="animals"]')
+    assert page.locator('#palette button canvas').count()==23
+    page.click('button[data-i="species"]')
+    assert page.locator('#palette button canvas').count()==11
+    assert page.evaluate("""async ()=>{
+      const {sprite}=await import('./src/rendering/sprites.js');
+      const ids=Array.from({length:34},(_,i)=>i);
+      return new Set(ids.map(i=>sprite(i).toDataURL())).size===34&&
+        ids.every(i=>new Set(['idle','walk','attack','work','fly','death'].map(p=>sprite(i,p,2).toDataURL())).size>=4);
+    }""")
+    page.fill('#spawnCount','24')
+    page.locator('#palette button').filter(has_text=re.compile('^人類$')).click()
+    page.mouse.click(x,y)
+    page.wait_for_function("document.querySelector('#toast').textContent.includes('24 / 24')")
+    page.evaluate("""()=>{
+      window.spriteDraws=new Set();
+      const draw=CanvasRenderingContext2D.prototype.drawImage;
+      CanvasRenderingContext2D.prototype.drawImage=function(image,...args){
+        if(this.canvas.id==='map'&&image.width===28&&image.height===24&&args[0]!==undefined){
+          spriteDraws.add(args[1]);
+        }
+        return draw.call(this,image,...args);
+      };
+    }""")
+    page.click('[data-speed="10"]')
+    page.wait_for_function("Number(document.querySelector('#nationCount').textContent)>0")
+    page.wait_for_function("window.spriteDraws.size>30")
+    page.wait_for_function("document.querySelector('#events').textContent.includes('完成')",timeout=15000)
+    page.click('[data-speed="0"]');page.click('#territory')
+    assert page.locator('#territory').get_attribute('aria-pressed')=='true'
+    page.click('#lang')
+    assert page.locator('#palette button').filter(has_text=re.compile('^Human$')).count()==1
+    assert page.locator('#events').get_by_text(re.compile('Human Kingdom|completed')).count()>0
+    if os.environ.get('GOD_SCREENSHOT'):
+        page.screenshot(path=os.environ['GOD_SCREENSHOT'])
+    page.locator('#kingdomList button').first.click()
+    page.wait_for_function("document.querySelector('#lifeDetail').textContent.includes('Hall')")
+    assert int(page.locator('#zoom').inner_text().removesuffix('%'))>=600
+    assert not errors,errors
+    print('PASS life preview: 34 original sprites, icon menus, Ore placement, 10× sprite movement, founding, construction, territory toggle and English')
     fixture=subprocess.check_output(['node','--input-type=module','-e', r'''
         import {LifeWorld} from './src/world/life.js';
         const world=new LifeWorld(128,'War test',{natural:false,mode:'peace'});
@@ -69,7 +105,7 @@ with sync_playwright() as p:
         for(const u of defenders){u.hp=8;u.nextAttack=200;u.equip=['longbow'];}
         world.units[1].job='soldier';world.units[1].x=59;world.units[1].equip=['longbow'];
         world.units[2].job='soldier';world.units[2].equip=['pulse carbine'];
-        world.cities[0].structures.push({kind:'forge',x:55,y:55});
+        world.cities[0].sites.push({type:'forge',x:55,y:55});
         world.diplomacy(red.id,blue.id,'war');
         console.log(JSON.stringify(world.save()));
     '''],cwd=root)
@@ -85,13 +121,19 @@ with sync_playwright() as p:
         return stroke.apply(this,args);
       };
     }""")
-    page.click('#lang')
     page.click('[data-speed="1"]')
     page.wait_for_function("warColors.has('#f5de9d') && warColors.has('#6ef6fa')")
     page.wait_for_function("document.querySelector('#events').textContent.includes('defeated Orc #')")
     page.wait_for_function("document.querySelector('#events').textContent.includes('captured City')")
     page.click('[data-speed="0"]')
-    assert page.evaluate("""async ()=>{const {buildingIcon}=await import('./src/rendering/art.js');return new Set(['hall','house','forge'].map(buildingIcon)).size===3;}""")
+    assert page.evaluate("""async ()=>{
+      const {drawBuilding}=await import('./src/rendering/sprites.js');
+      const c=document.createElement('canvas');c.width=c.height=40;
+      const g=c.getContext('2d');
+      return new Set(['hall','house','forge'].map(type=>{
+        g.clearRect(0,0,40,40);drawBuilding(g,type,20,30,26,'#555555');return c.toDataURL();
+      })).size===3;
+    }""")
     assert not errors,errors
     print('PASS war preview: arrow and pulse effects, individual defeats, timed capture and distinct buildings')
     browser.close()
