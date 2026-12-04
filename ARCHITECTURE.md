@@ -21,9 +21,10 @@ DRAFT 決策：圓/方筆刷直徑 1–64 格；升降25m/次，範圍 -2000 至
 ### Release protocol (preview-fix1)
 Local module and stylesheet URLs carry a release query token. Worker sends a protocol version before a world snapshot; main rejects mismatched/missing versions. Update all tokens and handshake constants together on release. No runtime server or external dependency introduced.
 
-## Life preview 增量
-
-- Worker 的 `motion` 以可轉移的 Int32Array 傳送個體 ID、格點座標、種族、短期動作和朝向，每五個 tick 更新，完整 UI 快照維持半秒一份。`motion.js` 以畫面時間插值，`scene.js` 負責繪圖、深度排序與地圖領地。格點仍是唯一權威位置。
-- `sprites.js` 的原創像素圖由 Canvas 生成並快取，不使用外部素材。資源圖和地形共享 chunk 更新，畫面遠景使用資源色點。領地著色從各城可通行地形向外展開，依距離決定重疊格歸屬。此領地圖層為觀察工具，工人的搜尋範圍依城市及通行規則限制。
-- `economy.js` 在城市周邊以有限廣度搜尋可達的資源格。種植於適合地形的木材可再生。礦物有有限存量。建造先從國庫扣料，施工耗費遊戲日。受地形編輯失去施工資格的工程會返還資源。裝備效果來自實際成交的製造配方。
-- 資源點存量沿用 `life.nodes`。存檔附加玩家資源點、施工、建築座標、種族編號計數及尋路版本。舊存檔讀取時補上所需狀態。
+## Visual Update 2
+- `src/rendering/art.js`：本機 atlas、Motion 插值器（不改 worker 權威格點座標）、圖示映射。`src/rendering/renderer.js`：8 像素/地格的 chunk 紋理與地形索引。`src/main.js`：圖像工具、領土/資源/建築/生物/天候圖層、追蹤。
+- `src/world/resource-model.js`：共享自然資源規則，稀疏 nodes 記錄改變的存量；`src/world/pathfinding.js`：確定性、有限預算 A*。
+- `data/items.js`、`data/buildings.js`：裝備、配方、建築成本及固定能力；`src/world/phenomena.js`：區域氣候、水量收支及災害效果。
+- Worker 每約 40ms 傳運動資料（20ms 排程、25ms 最短間隔）、500ms 傳完整視圖；所有遊戲狀態仍於 Worker 修改。
+- 目前領土為依城市半徑、地形及最近城市推導的顯示，未完成權威格點控制與戰略擴張。
+- 存檔保留 schema 1，增加 raceCounts、weatherEvents、structures、個體路徑/裝備/載具等欄位；舊檔缺欄位時相容遷移。
