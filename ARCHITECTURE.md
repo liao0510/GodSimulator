@@ -17,3 +17,6 @@ DRAFT 決策：圓/方筆刷直徑 1–64 格；升降25m/次，範圍 -2000 至
 
 ## v1.0-preview 擴充
 `data/content.js` 定義種族、動物、天賦、資源、科技及災害；`src/world/life.js` 擴充 World，Worker 持有權威狀態，日更新處理資源、氣候、生命、文明與外交，UI 接收快照。個體目前採陣列物件及局部貪婪移動，並非完整 ECS 或 A*。現有地形 Chunk 快取與固定時間步長保留。新增存檔 life 欄位；舊版地形可讀取。尚須完整存檔驗證及效能優化。
+
+### Release protocol (preview-fix1)
+Local module and stylesheet URLs carry a release query token. Worker sends a protocol version before a world snapshot; main rejects mismatched/missing versions. Update all tokens and handshake constants together on release. No runtime server or external dependency introduced.

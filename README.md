@@ -12,3 +12,6 @@
 
 ## 測試
 `npm test`、`python tests/static.py`、安裝 Playwright/Chromium 後 `python tests/browser.py`。參閱 TEST_REPORT.md 與 ROADMAP.md。現有瀏覽器測試未涵蓋新增所有操作。無外部運行服務依賴。
+
+### 更新 preview-fix1
+先匯出 JSON 備份，再完整覆蓋 repository 的 index.html、src、data、styles 等檔案。確認 Pages 部署成功，左上角顯示 v1.0 preview-fix1。若仍出錯，提供公開網址及 Console 訊息。版本化 URL 必須在下次發布時同步更新。

@@ -1,4 +1,4 @@
-import {TERRAIN,CHUNK} from '../../data/terrain.js';
+import {TERRAIN,CHUNK} from '../../data/terrain.js?v=20261204-fix1';
 export class Renderer {
  constructor(canvas,camera){this.canvas=canvas;this.ctx=canvas.getContext('2d');this.camera=camera;this.chunks=new Map();this.hover=null;this.brush={radius:5,shape:'circle'};this.dirty=true;this.w=1;this.h=1;this.quality=1;}
  resize(){const r=this.canvas.getBoundingClientRect();this.w=r.width;this.h=r.height;const d=Math.min(devicePixelRatio||1,2)*this.quality;this.canvas.width=Math.max(1,Math.round(r.width*d));this.canvas.height=Math.max(1,Math.round(r.height*d));this.ctx.setTransform(d,0,0,d,0,0);this.dirty=true;}

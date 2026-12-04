@@ -12,3 +12,9 @@
 ## v1.0-preview
 - 加入隨機地圖及預覽、11 智慧種族、動物、天賦、簡化自主移動、建國、君主繼承、人口及資源、科技、外交、占領、災害與神力工具、歷史面板、世界存檔擴充。
 - 保留 v0.1 原始規格，未達完整驗收；參見 ROADMAP.md、TEST_REPORT.md。
+
+## v1.0-preview-fix1
+- Version all local JS/CSS URLs and check worker protocol before enabling map actions.
+- Include unknown command/action names in errors.
+- Worker transport regression covers spawn and climate settings; 21/21 tests and 13 static URLs pass.
+- Live deployment and browser E2E remain unverified.

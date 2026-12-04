@@ -12,3 +12,5 @@
 | v0.8 | IN_PROGRESS | 災害專屬規則、擴散、內戰 |
 | v0.9 | IN_PROGRESS | 完整雙語、面板、歷史與統計、存檔驗證 |
 | v1.0 | BLOCKED | 完整美術動畫、壓測、全部驗收及部署 |
+
+- preview-fix1: Worker protocol/cache compatibility patch; core/static tests pass, browser and live deployment verification pending. No change to phase completion status.
