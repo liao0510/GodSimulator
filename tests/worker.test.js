@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {Worker} from 'node:worker_threads';
+// Execute the exact browser worker module under a minimal transport adapter.
+test('worker commands, transferable patches, save and invalid load',async()=>{
+ const url=new URL('../src/workers/simulation.js',import.meta.url).href;
+ const code=`const {parentPort}=require('node:worker_threads');global.self=global;global.postMessage=(m,t)=>parentPort.postMessage(m,t);import(${JSON.stringify(url)}).then(()=>parentPort.on('message',data=>self.onmessage({data})));`;
+ const w=new Worker(code,{eval:true});const queue=[];let wake;w.on('message',m=>{queue.push(m);wake?.();});
+ async function next(predicate){const deadline=Date.now()+5000;while(Date.now()<deadline){const i=queue.findIndex(predicate);if(i>=0)return queue.splice(i,1)[0];await new Promise(r=>{wake=r;setTimeout(r,20);});}throw Error('Worker timeout');}
+ try{let m=await next(m=>m.type==='world');assert.equal(m.terrain.length,256**2);w.postMessage({type:'new',size:128,name:'Test'});m=await next(m=>m.type==='world'&&m.size===128);assert.ok(m.terrain.every(v=>v===0));w.postMessage({type:'begin'});w.postMessage({type:'paint',points:[{x:10,y:10}],brush:{radius:1,id:4}});w.postMessage({type:'end'});m=await next(m=>m.type==='patch');assert.equal(m.patches[0].terrain[10*32+10],4);w.postMessage({type:'save',request:1});m=await next(m=>m.type==='save');assert.equal(m.save.terrain[10*128+10],4);const save=m.save;w.postMessage({type:'load',save:{}});await next(m=>m.type==='error');w.postMessage({type:'inspect',x:10,y:10});m=await next(m=>m.type==='inspect');assert.equal(m.tile.terrain,4);w.postMessage({type:'load',save});m=await next(m=>m.type==='world');assert.equal(m.terrain[10*128+10],4);assert.equal(m.speed,0);}finally{await w.terminate();}
+});
