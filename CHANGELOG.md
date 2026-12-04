@@ -18,3 +18,10 @@
 - Include unknown command/action names in errors.
 - Worker transport regression covers spawn and climate settings; 21/21 tests and 13 static URLs pass.
 - Live deployment and browser E2E remain unverified.
+
+## v1.0 life preview — 2026-12-04
+
+- 34 種生物採用原創程序化像素圖，加入待機、移動、攻擊、採集、飛行與死亡表現。Worker 另外傳送精簡的位置資料，畫面以連續座標繪製。
+- 新增可見的樹木、石頭、礦點、採集路徑與庫存用途。城鎮會排程住宅、農田、工坊等工程，士兵可用資源製造並升級武器。
+- 王國以各種族獨立編號，地圖顯示領地與國名。側欄新增可定位首都的王國列表，工具加入生物肖像與圖示。
+- 舊版 JSON 可載入。舊王國按各族現存順序補上新名稱及編號。新存檔保留王國計數、資源點及施工狀態。

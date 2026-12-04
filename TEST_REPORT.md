@@ -10,3 +10,11 @@
 - npm test: 21/21, including real worker spawn, climate settings, protocol and invalid action checks.
 - Static runtime URLs: 13/13.
 - Browser E2E attempted but compatible Chromium unavailable. Live user deployment not inspected; stale mixed modules are a hypothesis, not a confirmed cause.
+
+## Life preview — 2026-12-04
+
+- `npm test`：27/27 通過。新增可達採集路徑、禁止斜穿、再生/礦物耗盡、建築與武器、存檔續跑和遷移、王國編號及 10× 插值測試。
+- `python3 tests/static.py`：19 個靜態 URL 的 MIME 與專案子路徑均通過。
+- `CHROMIUM_PATH=/usr/bin/chromium python3 tests/browser.py`：四種尺寸、筆刷及復原、相機、速度、IndexedDB、JSON 匯入匯出全部通過。生命預覽涵蓋 34 種像素圖、圖示選單、礦點放置、10× 地面生物繪圖更新、建國、施工、領土顯示、首都定位及雙語操作。
+- 雲機短測：Debian 13、AMD EPYC 9V74、headless Chromium 156.0.8078.79、1440×900、256² 完整世界（Seed `world`），每段 5 秒。1×（95 生物）與 10×（108 生物）各記錄 301 個畫面間隔，平均都是 16.67 ms，p95 分別為 16.7 ms、16.8 ms，實際倍率分別為 1.0×、10.0×。
+- 完整壓測矩陣、軍事/災害驗收與真實 Pages 部署待驗證。

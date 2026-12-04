@@ -14,3 +14,7 @@
 | v1.0 | BLOCKED | 完整美術動畫、壓測、全部驗收及部署 |
 
 - preview-fix1: Worker protocol/cache compatibility patch; core/static tests pass, browser and live deployment verification pending. No change to phase completion status.
+
+### Life preview
+- IN_PROGRESS（U01、U02、N01、R01、UI01、S01）：完成所有生物的基本動畫、10× 位置插值、像素工具圖示、王國編號/位置/領土顯示、採集、施工與武器的首批整合。驗證見 TEST_REPORT.md。
+- 後續仍需進階尋路及跨海移動、領土與外交/經濟規則結合、完整工業轉化與貿易、軍團/海戰、災害/魔法細節，以及多人數多尺寸壓測及真實 Pages 驗收。

@@ -20,3 +20,10 @@ DRAFT 決策：圓/方筆刷直徑 1–64 格；升降25m/次，範圍 -2000 至
 
 ### Release protocol (preview-fix1)
 Local module and stylesheet URLs carry a release query token. Worker sends a protocol version before a world snapshot; main rejects mismatched/missing versions. Update all tokens and handshake constants together on release. No runtime server or external dependency introduced.
+
+## Life preview 增量
+
+- Worker 的 `motion` 以可轉移的 Int32Array 傳送個體 ID、格點座標、種族、短期動作和朝向，每五個 tick 更新，完整 UI 快照維持半秒一份。`motion.js` 以畫面時間插值，`scene.js` 負責繪圖、深度排序與地圖領地。格點仍是唯一權威位置。
+- `sprites.js` 的原創像素圖由 Canvas 生成並快取，不使用外部素材。資源圖和地形共享 chunk 更新，畫面遠景使用資源色點。領地著色從各城可通行地形向外展開，依距離決定重疊格歸屬。此領地圖層為觀察工具，工人的搜尋範圍依城市及通行規則限制。
+- `economy.js` 在城市周邊以有限廣度搜尋可達的資源格。種植於適合地形的木材可再生。礦物有有限存量。建造先從國庫扣料，施工耗費遊戲日。受地形編輯失去施工資格的工程會返還資源。裝備效果來自實際成交的製造配方。
+- 資源點存量沿用 `life.nodes`。存檔附加玩家資源點、施工、建築座標、種族編號計數及尋路版本。舊存檔讀取時補上所需狀態。
