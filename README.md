@@ -21,3 +21,6 @@
 
 ## 測試與已知限制
 `npm test`、`python tests/static.py`、`CHROMIUM_PATH=/usr/bin/chromium python tests/browser.py`（需 Playwright）。此版核心 30 項、22 個靜態路徑已通過；實際瀏覽器本機 HTTP 被管理政策封鎖，未驗證完整 UI、FPS 或正式部署。詳細見 TEST_REPORT.md、ROADMAP.md；不以功能存在取代完整驗收。
+
+### Visual3 hotfix
+Upload all files including `assets/`, `src/`, `data/`, `styles/`, and `index.html`. Verify header `v1.0 visual3`, then hard-refresh. Map status should show engine ready. Empty world starts deep ocean by design; painting grass or creating a random terrain world should change the canvas. If not, capture the persistent engine state and browser console. Back up existing JSON saves before updating. No save schema changes.

@@ -24,6 +24,7 @@ with sync_playwright() as p:
     print('PASS W01: all four sizes, initial deep sea and pause')
     b=page.locator('#map').bounding_box();x=b['x']+b['width']/2;y=b['y']+b['height']/2
     page.click('[data-terrain="3"]');page.mouse.click(x,y);page.wait_for_function("document.querySelector('#tileName').textContent==='平原'")
+    page.wait_for_function("""()=>{const c=document.querySelector('#map'),g=c.getContext('2d');const d=g.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;return d[1]>d[0]&&d[1]>d[2]}""")
     page.click('#raise');page.mouse.click(x,y);page.wait_for_function("document.querySelector('#tileHeight').textContent==='45 m'")
     page.click('#river');page.mouse.click(x,y);page.wait_for_function("document.querySelector('#tileHeight').textContent==='0 m'")
     page.click('#undo');page.wait_for_function("document.querySelector('#tileHeight').textContent==='45 m'")

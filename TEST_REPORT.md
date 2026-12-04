@@ -17,3 +17,9 @@
 - `node --check`：src/data 內 JavaScript 全數通過。
 - Browser：Playwright 預設 Chromium 缺失；指定 /usr/bin/chromium 啟動成功但本機頁面被 ERR_BLOCKED_BY_ADMINISTRATOR 封鎖。未完成 UI、動畫實際畫面、IndexedDB 和 FPS 驗收。增補 browser.py 的圖示、生成、資源、降雨、建國操作流程，CI 尚未執行。
 - 原規格保留。尚未實測使用者網站；尚未通過完整 v1.0 驗收。
+
+## Visual3 regression (2026-12-05)
+- Original Visual2 with the new UI smoke test: FAIL reproduced `Cannot read properties of undefined (reading 'length')` at amountAt -> drawLife -> frame, with frame invoked before first Worker message.
+- Visual3: `npm test` 31/31 PASS, including actual main module, worker_threads adapter for browser Worker, minimal DOM/Canvas adapter, pre-world animation frame, brush, terrain draw commands, random world creation and latest inspection. This is not a real browser pixel test.
+- `python tests/static.py`: PASS 22 static runtime URLs and three sprite atlases.
+- Browser test includes actual Canvas pixel assertion, but local Playwright Chromium executable is missing; real-browser acceptance NOT RUN. GitHub Pages not deployed from this environment.

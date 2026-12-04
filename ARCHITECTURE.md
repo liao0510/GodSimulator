@@ -28,3 +28,6 @@ Local module and stylesheet URLs carry a release query token. Worker sends a pro
 - Worker 每約 40ms 傳運動資料（20ms 排程、25ms 最短間隔）、500ms 傳完整視圖；所有遊戲狀態仍於 Worker 修改。
 - 目前領土為依城市半徑、地形及最近城市推導的顯示，未完成權威格點控制與戰略擴張。
 - 存檔保留 schema 1，增加 raceCounts、weatherEvents、structures、個體路徑/裝備/載具等欄位；舊檔缺欄位時相容遷移。
+
+### Visual3 startup ordering
+Render only overlays when ready and terrain exists. Schedule the next animation frame before drawing, isolate overlay exceptions, and keep latest inspection target to reject stale asynchronous responses. Persistent engine state shows protocol and runtime failures. No simulation rules or save schema changed.

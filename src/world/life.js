@@ -1,8 +1,8 @@
-import {buildings as buildingDefs} from '../../data/buildings.js?v=20261204-visual2';
-import {weather,climateDay,hazardDay} from './phenomena.js?v=20261204-visual2';
-import {items,recipes,itemById,canPay,pay,equipmentStats} from '../../data/items.js?v=20261204-visual2';
-import {deposit} from './resource-model.js?v=20261204-visual2';import {findPath} from './pathfinding.js?v=20261204-visual2';
-import {World} from './world.js?v=20261204-visual2';import {TERRAIN} from '../../data/terrain.js?v=20261204-visual2';import {species,races,traits,tech,spells,resources} from '../../data/content.js?v=20261204-visual2';
+import {buildings as buildingDefs} from '../../data/buildings.js?v=20261205-visual3';
+import {weather,climateDay,hazardDay} from './phenomena.js?v=20261205-visual3';
+import {items,recipes,itemById,canPay,pay,equipmentStats} from '../../data/items.js?v=20261205-visual3';
+import {deposit} from './resource-model.js?v=20261205-visual3';import {findPath} from './pathfinding.js?v=20261205-visual3';
+import {World} from './world.js?v=20261205-visual3';import {TERRAIN} from '../../data/terrain.js?v=20261205-visual3';import {species,races,traits,tech,spells,resources} from '../../data/content.js?v=20261205-visual3';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));const stock=()=>Object.fromEntries(resources.map(k=>[k,0]));
 export class LifeWorld extends World{
  constructor(size=256,name='新世界',opts={}){super(size,name);this.opts={seed:'world',mode:'normal',natural:true,cap:2000,land:45,islands:4,rich:100,...opts};this.rng=2166136261;for(const c of String(this.opts.seed))this.rng=Math.imul(this.rng^c.charCodeAt(0),16777619)>>>0;this.units=[];this.nations=[];this.cities=[];this.history=[];this.stats=[];this.hazards=[];this.relations={};this.next=1;this.nodes={};this.climate=[];this.lastDay=0;this.weatherEvents=[];this.deaths=[];this.raceCounts=Array(11).fill(0);}

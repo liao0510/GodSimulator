@@ -27,3 +27,9 @@
 - 新增區域氣候工具、災害差異效果、初步動物馴化、巨龍降落保留體力、軍團任務及付費製造的地面／海上載具、英雄稱號、部分魔法效果。
 - Worker/UI/cache 版本統一為 20261204-visual2，新增資產部署、核心測試與瀏覽器回歸腳本。
 - 尚未完成全部 MUST 的完整驗收；不得標記正式 v1.0 完成。
+
+## v1.0 Visual3 — map startup regression fix
+- Reproduced Visual2 failure when the first animation frame precedes the first Worker world message: amountAt reads undefined terrain.length, aborting the frame loop. Guard world readiness and queue subsequent animation frames before rendering; isolate overlay failures.
+- Keep latest requested tile coordinates for asynchronous inspection; stale replies no longer overwrite the active tile.
+- Make map canvas explicitly fill its viewport; show persistent engine/loading errors; missing sprites have a temporary fallback. Refresh module and atlas cache keys and handshake. No save schema or gameplay change.
+- Added UI/Worker/Canvas adapter smoke test and browser pixel assertion. Real browser validation remains blocked in this environment.

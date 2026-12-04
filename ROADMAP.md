@@ -28,3 +28,6 @@
 | X01 | 手動氣候、差異災害效果 | 全災害自然觸發條件、擴散、長期污染 |
 | P01/P02 | 核心確定性及插值測試 | 所有地圖尺寸和 10× 長時壓測、實際 FPS |
 | G01/S01 | 靜態素材/路徑檢查、JSON 核心回歸 | 真實瀏覽器及正式 GitHub Pages/IndexedDB 驗收 |
+
+### Visual3 hotfix
+Startup rendering regression and stale tile inspection fixed and adapter regression tested. Browser pixel/E2E acceptance and deployment remain pending; all prior unfinished features remain pending.
