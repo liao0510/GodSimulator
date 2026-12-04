@@ -1,13 +1,7 @@
-# TEST_REPORT v0.1
-
-| 命令 | 結果 | 證據 |
-|---|---|---|
-| npm test | PASS | 16 tests / 0 fail；含 4尺寸、筆刷、裁切、復原、時鐘、鏡頭、JSON、Worker adapter |
-| python tests/static.py | PASS | 11 runtime URL HTTP 200、正確 MIME、相對路徑 |
-| node --check (src/data JS) | PASS | 所有 runtime JS 語法檢查 |
-| python tests/browser.py | BLOCKED | Chromium 本機 HTTP 導覽 ERR_BLOCKED_BY_ADMINISTRATOR；沒有修改或繞過管理政策 |
-| 完整 IndexedDB / 自動保存驗收 | NOT RUN | 需正常瀏覽器環境；尚未等待5分鐘或測試 quota |
-| P01/P02 生物/效能壓測 | NOT RUN | 尚無個體系統；無 FPS 實測數值 |
-| 遠端 Pages | BLOCKED | 無 repository URL、權限及遠端發布驗證；已提供 CI |
-
-Node v22.16.0；Linux 容器。Worker adapter 執行同一瀏覽器 worker 模組的命令/快照，不等於瀏覽器 E2E。HTTP 靜態檢查不等於遠端 Pages 發布。完整 v0.1 不標記 DONE，待 E2E 通過。
+# v1.0-preview 測試報告
+- `npm test`: 21/21 通過（原 v0.1 16 項與新增 5 項核心測試）。
+- `python tests/static.py`: 13 個靜態 URL 與 MIME、子路徑通過。
+- JavaScript 主程式、Worker、生命模組語法檢查通過。
+- Browser E2E: BLOCKED，環境沒有 Playwright 對應 Chromium executable；未確認實際 UI、IndexedDB、FPS 或部署。
+- 新增核心測試涵蓋 Seed、11 種族、人口限制、建國、繼承、科技前置、雙向外交、存檔、100 日模擬與神力。
+- 未驗收：完整戰鬥、災害差異、經濟平衡、1024 地圖壓測、跨海尋路及完整美術。
