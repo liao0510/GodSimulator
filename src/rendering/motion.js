@@ -2,9 +2,14 @@ import {movementTicks} from '../world/economy.js';
 
 export class Motion {
  constructor(){this.clear();}
- clear(){this.units=new Map();this.deaths=[];this.lastPacket=null;this.speed=0;}
+ clear(){this.units=new Map();this.deaths=[];this.effects=[];this.lastEffect=0;this.lastPacket=null;this.speed=0;}
  update(packet,now){
   const {units,speed,tick}=packet;
+  if(speed)for(const effect of packet.effects??[]){
+   if(effect.id<=this.lastEffect)continue;
+   this.effects.push({...effect,shown:now,duration:Math.max(115,(effect.impact-effect.start)*50/speed)});
+   this.lastEffect=effect.id;
+  }
   const nominal=movementTicks*50/Math.max(1,speed);
   const elapsed=this.lastPacket?now-this.lastPacket.now:nominal;
   const duration=Math.max(nominal*.78,Math.min(nominal*1.4,elapsed));

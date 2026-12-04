@@ -2,10 +2,11 @@
 export const items=[
  {id:'stone tool',tech:'stone',slot:'tool',attack:4,efficiency:1.15,cost:{wood:1,stone:1}},
  {id:'bronze sword',tech:'bronze',slot:'weapon',attack:8,cost:{copper:2,tin:1,wood:1}},
+ {id:'longbow',tech:'bronze',slot:'weapon',attack:10,range:6,cooldown:15,flight:8,kind:'arrow',cost:{wood:6,stone:2}},
  {id:'iron sword',tech:'iron',slot:'weapon',attack:12,cost:{iron:3,wood:1}},
  {id:'steel armor',tech:'steam',slot:'armor',defense:18,cost:{steel:3}},
- {id:'rifle',tech:'gun',slot:'weapon',attack:22,range:4,cost:{iron:4,wood:2}},
- {id:'beam weapon',tech:'beam',slot:'weapon',attack:45,range:5,cost:{steel:3,silicon:2,crystal:1}},
+ {id:'rifle',tech:'gun',slot:'weapon',attack:22,range:9,cooldown:15,flight:4,kind:'bullet',cost:{iron:4,wood:2}},
+ {id:'beam weapon',tech:'beam',slot:'weapon',attack:45,range:11,cooldown:10,flight:3,kind:'pulse',cost:{steel:3,silicon:2,crystal:1}},
  {id:'claw',tech:'stone',slot:'weapon',attack:6,dragon:true,cost:{stone:2}},
  {id:'dragon armor',tech:'iron',slot:'armor',defense:24,dragon:true,cost:{iron:4}},
  {id:'dragon talon',tech:'dragonflight',slot:'weapon',attack:18,dragon:true,cost:{iron:3,crystal:1}},

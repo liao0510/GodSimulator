@@ -1,5 +1,6 @@
-import {species} from '../../data/content.js?v=20261204-life2';
-import {TERRAIN} from '../../data/terrain.js?v=20261204-life2';
+import {buildings,weapons} from '../../data/economy.js';
+import {species} from '../../data/content.js?v=20261205-visual-war';
+import {TERRAIN} from '../../data/terrain.js?v=20261205-visual-war';
 import {drawBuilding,drawSprite,sprite} from './sprites.js';
 
 const neighbors=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -49,16 +50,22 @@ export class Scene {
    }
   }
   g.globalAlpha=1;
-  const objects=[], banners=[], labels=new Set();
+  const objects=[], banners=[], siteLabels=[], labels=new Set();
   for(const c of life.cities){
    const nation=nations.get(c.n),color=nation?.color??'#c49a70';
    const px=x+(c.x+.5)*scale,py=y+(c.y+.65)*scale;
    if(!visible(px,py))continue;
    const k=Math.max(11,scale*1.2);
    objects.push({py,draw:()=>drawBuilding(g,'hall',px,py,k*1.15,color)});
+   if(c.siege){
+    g.strokeStyle='#f3926a';g.lineWidth=2;g.beginPath();g.arc(px,py,Math.max(10,scale*2.45),0,Math.PI*2);g.stroke();
+    banners.push({x:px,y:py+Math.max(15,scale*3),color:'#fa8c70',label:language==='zh'?`圍城 · 尚有 ${c.siege.remaining} 人`:`Siege · ${c.siege.remaining} remaining`});
+   }
+   if(scale>=22)siteLabels.push({x:px,y:py+7,type:'hall'});
    for(const site of c.sites??[]){
     const sx=x+(site.x+.5)*scale,sy=y+(site.y+.65)*scale;
     objects.push({py:sy,draw:()=>drawBuilding(g,site.type,sx,sy,k,color)});
+    if(scale>=22)siteLabels.push({x:sx,y:sy+7,type:site.type});
    }
    if(c.project){
     const sx=x+(c.project.x+.5)*scale,sy=y+(c.project.y+.65)*scale;
@@ -73,6 +80,8 @@ export class Scene {
    const px=x+(u.x+.5)*scale,py=y+(u.y+.85)*scale;
    if(visible(px,py))objects.push({py,draw:()=>drawSprite(g,sprite(u.s,'death',Math.floor((now-u.start)/110)),px,py,Math.max(15,scale*1.4),u.flip)});
   }
+  motion.effects=motion.effects.filter(e=>now-e.shown<e.duration+130);
+  const attacks=new Map(motion.effects.map(e=>[e.actor,e]));
   for(const u of motion.units.values()){
    const point=motion.displayPosition(u,now),px=x+(point.x+.5)*scale,py=y+(point.y+.84)*scale;
    if(!visible(px,py))continue;
@@ -82,11 +91,17 @@ export class Scene {
    const phase=u.action?Math.min(3,Math.floor((now-u.actStart)/Math.max(18,100/Math.sqrt(motion.speed||1)))):Math.floor((now+u.id*37)/(moving?92/Math.sqrt(motion.speed):460));
    const k=Math.max(scale<2?11:16,scale*(u.s===10||u.s===28?2.35:u.s===7?1.85:1.43));
    const health=unitInfo.get(u.id);
+   const weapon=attacks.get(u.id)?.kind??health?.equip.map(id=>weapons[id]?.kind).find(Boolean)??'melee';
+   const color=nations.get(health?.n)?.color;
+
    objects.push({py,draw:()=>{
     const shadow=Math.max(2,k*.22);
     if(selected?.unit===u.id){g.strokeStyle='#ffdf85';g.lineWidth=1.5;g.beginPath();g.ellipse(px,py,shadow+4,3.5,0,0,Math.PI*2);g.stroke();}
     g.fillStyle='#1e29366b';g.beginPath();g.ellipse(px,py,shadow,Math.max(1.4,k*.09),0,0,Math.PI*2);g.fill();
-    drawSprite(g,sprite(u.s,pose,phase),px,py+(flying?-k*.14:1),k,u.flip);
+    if(color&&(health?.job==='soldier'||pose==='attack')){
+     g.fillStyle=color;g.fillRect(px-shadow,py,shadow*2,2);
+    }
+    drawSprite(g,sprite(u.s,pose,phase,pose==='attack'?weapon:'melee'),px,py+(flying?-k*.14:1),k,u.flip);
     if(scale>=5&&health&&health.hp<health.maxHp){
      g.fillStyle='#743d49';g.fillRect(px-k*.22,py-k-1,k*.44,2);
      g.fillStyle='#a5e58b';g.fillRect(px-k*.22,py-k-1,k*.44*health.hp/health.maxHp,2);
@@ -95,7 +110,37 @@ export class Scene {
   }
   objects.sort((a,b)=>a.py-b.py);
   for(const object of objects)object.draw();
+  for(const e of motion.effects){
+   const fromX=x+(e.x+.5)*scale,fromY=y+(e.y+.15)*scale;
+   const toX=x+(e.tx+.5)*scale,toY=y+(e.ty+.15)*scale;
+   if(!visible(fromX,fromY)&&!visible(toX,toY))continue;
+   const t=Math.min(1,(now-e.shown)/e.duration);
+   const headX=fromX+(toX-fromX)*t,headY=fromY+(toY-fromY)*t;
+   const palette={arrow:'#f5de9d',bullet:'#ff9f59',pulse:'#6ef6fa',melee:'#ffecd2'};
+   g.strokeStyle=palette[e.kind]??palette.melee;g.lineWidth=e.kind==='pulse'?3:1.5;
+   g.beginPath();
+   if(e.kind==='melee'){
+    const r=Math.max(4,scale*.22);
+    g.arc(toX,toY,r,-1.1,1.2);
+   }else if(t<1){
+    const tail=Math.max(0,t-(e.kind==='arrow'?.24:.45));
+    g.moveTo(fromX+(toX-fromX)*tail,fromY+(toY-fromY)*tail);
+    g.lineTo(headX,headY);
+   }else{
+    g.moveTo(toX-3,toY-3);g.lineTo(toX+3,toY+3);
+    g.moveTo(toX+3,toY-3);g.lineTo(toX-3,toY+3);
+   }
+   g.stroke();
+  }
   g.font='600 11px system-ui, sans-serif';g.textBaseline='middle';
+  g.textAlign='center';
+  for(const sign of siteLabels){
+   const label=buildings[sign.type]?.[language];
+   if(!label)continue;
+   g.lineWidth=3;g.strokeStyle='#1b232b';g.strokeText(label,sign.x,sign.y);
+   g.fillStyle='#fff0c9';g.fillText(label,sign.x,sign.y);
+  }
+  g.textAlign='left';
   const drawn=[];
   for(const mark of banners){
    const width=g.measureText(mark.label).width+18,left=mark.x-width/2;

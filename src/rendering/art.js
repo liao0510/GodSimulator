@@ -1,7 +1,7 @@
-import {buildings} from '../../data/buildings.js?v=20261205-visual3';
+import {buildings} from '../../data/buildings.js?v=20261205-visual-war';
 // Original local pixel atlases. Discrete simulation coordinates, interpolated presentation only.
 const load=(url)=>{if(typeof Image==='undefined')return null;let i=new Image();i.src=url;return i;};
-export const creatureAtlas=load(new URL('../../assets/creatures.png?v=20261205-visual3',import.meta.url)),objectAtlas=load(new URL('../../assets/objects.png?v=20261205-visual3',import.meta.url));
+export const creatureAtlas=load(new URL('../../assets/creatures.png?v=20261205-visual-war',import.meta.url)),objectAtlas=load(new URL('../../assets/objects.png?v=20261205-visual-war',import.meta.url));
 export function sprite(g,img,col,row,x,y,w,h,flip=false){if(!img?.complete||!img.naturalWidth){g.fillStyle="#d9b77a";g.fillRect(x-w/4,y-h/2,w/2,h/2);return;}g.save();g.translate(x,y);if(flip)g.scale(-1,1);g.drawImage(img,col*32,row*32,32,32,-w/2,-h,w,h);g.restore();}
 export class Motion {
  constructor(){this.units=new Map();this.tick=0;}

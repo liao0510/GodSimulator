@@ -33,3 +33,9 @@
 - Keep latest requested tile coordinates for asynchronous inspection; stale replies no longer overwrite the active tile.
 - Make map canvas explicitly fill its viewport; show persistent engine/loading errors; missing sprites have a temporary fallback. Refresh module and atlas cache keys and handshake. No save schema or gameplay change.
 - Added UI/Worker/Canvas adapter smoke test and browser pixel assertion. Real browser validation remains blocked in this environment.
+
+## v1.0 war preview — 2026-12-05
+
+- 戰爭有出征、追擊、民兵防禦、少年撤離、逐次攻擊及可追溯的擊敗事件。刀劍近戰；長弓、步槍與脈衝槍以不同射程、冷卻及投射物模擬。
+- 攻城必須清除目標城市全部原屬守方居民（包含撤離者），並排除附近援軍，再駐守中心一個遊戲日。其餘城市逐城結算。
+- 市民輪流採集、移動與探索。議事廳、住宅、鐵匠鋪等有不同外觀，高倍率顯示建築名稱。

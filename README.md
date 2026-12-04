@@ -24,3 +24,6 @@
 
 ### Visual3 hotfix
 Upload all files including `assets/`, `src/`, `data/`, `styles/`, and `index.html`. Verify header `v1.0 visual3`, then hard-refresh. Map status should show engine ready. Empty world starts deep ocean by design; painting grass or creating a random terrain world should change the canvas. If not, capture the persistent engine state and browser console. Back up existing JSON saves before updating. No save schema changes.
+
+### Visual + War
+整合版左上角顯示 `v1.0 visual-war`。保留 Visual3 的素材、氣候與地面／船隻移動，加入逐人追擊、可見彈道及清除守軍後的駐守占領。選擇觀察工具可查看交戰目標與建築名稱。

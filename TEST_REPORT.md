@@ -23,3 +23,14 @@
 - Visual3: `npm test` 31/31 PASS, including actual main module, worker_threads adapter for browser Worker, minimal DOM/Canvas adapter, pre-world animation frame, brush, terrain draw commands, random world creation and latest inspection. This is not a real browser pixel test.
 - `python tests/static.py`: PASS 22 static runtime URLs and three sprite atlases.
 - Browser test includes actual Canvas pixel assertion, but local Playwright Chromium executable is missing; real-browser acceptance NOT RUN. GitHub Pages not deployed from this environment.
+
+## War preview — 2026-12-05
+
+- `npm test`：32/32 通過。包含居民撤離後仍阻擋占領、近戰追擊、存檔中的投射物、停戰取消傷害、地形掩蔽、武器製造及居民探索。
+- `python3 tests/static.py`：22 個靜態 URL 通過。
+- Chromium 端對端測試通過。驗證地圖畫出長弓與脈衝槍特效、事件列記錄具名擊敗與城市易主，並確認住宅、議事廳、鐵匠鋪圖形各異。
+
+## Visual + War 合併驗證
+- `npm test`：42/42 通過。
+- `python3 tests/static.py`：33 個靜態 URL 與 3 張圖集通過。
+- `CHROMIUM_PATH=/usr/bin/chromium python3 tests/browser.py`：通過。涵蓋 Visual3 素材、氣候、生成、存檔，及戰爭版長弓／能量彈道、擊敗事件與駐守占領。

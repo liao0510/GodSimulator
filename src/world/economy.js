@@ -1,5 +1,5 @@
-import {CHUNK} from '../../data/terrain.js?v=20261204-life2';
-import {resources} from '../../data/content.js?v=20261204-life2';
+import {CHUNK} from '../../data/terrain.js?v=20261205-visual-war';
+import {resources} from '../../data/content.js?v=20261205-visual-war';
 import {buildings, visibleResources, weapons} from '../../data/economy.js';
 
 const ores = ['copper','tin','iron','gold','silver','gem','coal','clay','oil','gas','silicon','lithium','titanium','rare','uranium','crystal'];
@@ -135,6 +135,15 @@ function buildingSite(world,city) {
  return null;
 }
 
+export function placeStarterHomes(world,city) {
+ const existing=city.sites.filter(site=>site.type==='house').length;
+ for(let count=existing;count<Math.min(2,city.houses);count++){
+  const site=buildingSite(world,city);
+  if(!site)break;
+  city.sites.push({...site,type:'house'});
+ }
+}
+
 export function developCity(world,nation,city,members) {
  if (city.project) {
   const project=city.project;
@@ -170,17 +179,26 @@ export function developCity(world,nation,city,members) {
 
 export function craftWeapon(unit,nation,city) {
  if (!city||unit.job!=='soldier') return;
- for (const [name,item] of Object.entries(weapons).reverse()) {
-  if (item.damage<=weaponDamage(unit)||item.race!==undefined&&item.race!==unit.s||
+ const ranged=unit.id%3!==0;
+ const loadout=item=>unit.s===10?item.race===10:item.race===undefined&&(item.kind==='melee'||ranged);
+ const current=equippedWeapon(unit);
+ const score=item=>item.damage+(ranged&&item.range>1?8:0);
+ for (const [name,item] of Object.entries(weapons).filter(([,item])=>loadout(item)).sort((a,b)=>score(b[1])-score(a[1]))) {
+  if (current&&score(item)<=score(current)||
       item.tech&&!nation.tech.includes(item.tech)||!city.buildings.includes(item.building)) continue;
   if (spend(nation.stock,item.cost)) {
-   unit.equip=unit.equip.filter(name=>!weapons[name]);
+   unit.equip=unit.equip.filter(name=>!Object.hasOwn(weapons,name));
    unit.equip.push(name);
    return;
   }
  }
 }
 
+export function equippedWeapon(unit) {
+ const id=unit.equip.find(name=>Object.hasOwn(weapons,name));
+ return id?{id,...weapons[id]}:null;
+}
+
 export function weaponDamage(unit) {
- return Math.max(unit.equip.length?4:0,...unit.equip.map(name=>weapons[name]?.damage??0));
+ return equippedWeapon(unit)?.damage??(unit.equip.length?4:0);
 }

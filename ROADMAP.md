@@ -31,3 +31,6 @@
 
 ### Visual3 hotfix
 Startup rendering regression and stale tile inspection fixed and adapter regression tested. Browser pixel/E2E acceptance and deployment remain pending; all prior unfinished features remain pending.
+
+### War preview
+- IN_PROGRESS（N03、D02、U02、UI01）：陸戰加入行軍、逐人交戰、可見遠程武器和駐守占領；完成城市建築辨識與居民探索。大型軍團管理、跨海運輸、載具及完整平衡測試待完成。

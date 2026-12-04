@@ -25,7 +25,7 @@ function brush(ctx) {
  return (color,x,y,w,h) => {ctx.fillStyle=color;ctx.fillRect(x,y,w,h);};
 }
 
-function person(p,[skin,coat,hair,kind],bob,stride,reach,action,big=false) {
+function person(p,[skin,coat,hair,kind],bob,stride,reach,action,big=false,weapon='melee') {
  const x=big?7:9,w=big?12:10,y=(big?3:6)+bob;
  p(ink,x+1,17,4,4+stride);p(ink,x+w-5,17,4,4-stride);
  p(coat,x+2,17,2,2+stride);p(coat,x+w-4,17,2,2-stride);
@@ -40,7 +40,12 @@ function person(p,[skin,coat,hair,kind],bob,stride,reach,action,big=false) {
  if(kind==='crest'||kind==='horns'){p(hair,x+1,y-2,2,3);p(hair,x+w-3,y-2,2,3);}
  if(kind==='bones'){p(ink,x+3,y+3,2,2);p(skin,x+3,13,w-6,1);p(skin,x+3,15,w-6,1);}
  p(ink,x+w-1,13-reach,3+reach,3);p(skin,x+w,14-reach,2+reach,1);
- if(action==='work'||action==='attack'){
+ if(action==='attack'&&weapon==='arrow'){
+  p('#b27942',x+w+3,8-reach,2,9);p('#b27942',x+w+1,7-reach,3,1);p('#b27942',x+w+1,17-reach,3,1);
+  p('#e5dfb6',x+w+1,8-reach,1,9);
+ }else if(action==='attack'&&['bullet','pulse'].includes(weapon)){
+  p('#303b4a',x+w-1,12-reach,8,3);p(weapon==='pulse'?'#76f6ff':'#c7b398',x+w+1,12-reach,6,1);
+ }else if(action==='work'||action==='attack'){
   p('#744b45',x+w+2+reach,11-reach,1,6);
   p(action==='attack'?'#ffe4b2':'#c6d9db',x+w+1+reach,9-reach,3,2);
  }
@@ -99,8 +104,8 @@ function dragon(p,wild,bob,stride,reach) {
  p(body,4,y-8+stride*2,5,3);p(light,9,y-5+stride*2,7,2);
 }
 
-export function sprite(id,action='idle',index=0) {
- const frame=index%poses[action], key=`${id}:${action}:${frame}`;
+export function sprite(id,action='idle',index=0,weapon='melee') {
+ const frame=index%poses[action], key=`${id}:${action}:${frame}:${weapon}`;
  if(frames.has(key))return frames.get(key);
  const canvas=document.createElement('canvas');canvas.width=28;canvas.height=24;
  const ctx=canvas.getContext('2d'),p=brush(ctx);
@@ -112,7 +117,7 @@ export function sprite(id,action='idle',index=0) {
   ctx.translate(21,3+frame*2);ctx.rotate(Math.PI/2);ctx.translate(-13,-12);
  }
  if(id===10||id===28)dragon(p,id===28,bob,stride,reach);
- else if(id<11)person(p,humanoids[id],bob,stride,reach,action,id===7);
+ else if(id<11)person(p,humanoids[id],bob,stride,reach,action,id===7,weapon);
  else animal(p,creatures[id-11],bob,stride,reach,action);
  if(action==='attack'&&frame===2){p('#fff2ba',24,9,3,1);p('#f4bd6e',25,12,2,1);}
  if(action==='work'&&frame===2){p('#e7d096',23,15,2,2);p('#ffecad',26,13,1,1);}
@@ -140,25 +145,44 @@ export function drawResource(ctx,key,x,y,size,color) {
  }
 }
 
-export const buildingColors={hall:'#d9bd83',house:'#ca8466',farm:'#b9bd6d',lumberyard:'#8ca36a',quarry:'#9aa9ac',workshop:'#d89f68',forge:'#ae786e',watchtower:'#c6bea9',roost:'#c293c3'};
 export function drawBuilding(ctx,type,x,y,size,color,project=false) {
- const k=size/12,p=brush(ctx);
- const block=(c,l,t,w,h)=>p(c,x+(l-6)*k,y+(t-11)*k,w*k,h*k);
- block('#21392a90',0,9,12,3);
+ const k=size/16,p=brush(ctx);
+ const b=(c,l,t,w,h)=>p(c,x+(l-8)*k,y+(t-14)*k,w*k,h*k);
+ b('#21392a90',0,12,16,3);
  if(project){
-  block('#87664f',1,6,10,5);block('#d3b382',2,4,1,7);block('#d3b382',9,4,1,7);
-  block('#e9ca8c',2,5,8,1);return;
+  b('#87664f',1,9,14,5);b('#d3b382',2,6,1,8);b('#d3b382',13,6,1,8);b('#e9ca8c',2,7,12,1);return;
  }
- const base=buildingColors[type]??buildingColors.hall;
- if(type==='farm'){
-  block('#806649',0,5,12,6);
-  for(let i=1;i<12;i+=3)block('#bfd175',i,5,1,6);
-  return;
+ const stone='#90a5a8',wood='#895d49',glow='#ffdf8b';
+ switch(type){
+  case 'hall':
+   b('#4b5362',0,12,16,2);b('#dec49b',1,6,14,6);b('#364c62',0,5,16,2);b('#58788b',2,4,12,1);b('#86a4a8',5,3,6,1);
+   for(const i of [2,5,10,13])b('#f1dbc1',i,7,1,5);
+   b('#434959',7,7,2,5);b('#eed5a7',8,0,1,4);b(color,9,0,5,2);break;
+  case 'forge':
+   b('#424855',1,9,14,5);b(stone,2,9,12,4);b('#604857',0,7,15,2);b('#844b4b',2,6,11,1);
+   b('#3d4254',11,2,4,7);b('#596474',10,2,6,1);b('#a7b5b3',11,0,3,1);
+   b('#352e39',4,9,5,4);b('#e47c47',5,11,3,2);b(glow,6,10,1,2);b('#bbc6cc',11,11,4,1);break;
+  case 'house':
+   b(wood,3,8,10,6);b('#f4cf9d',4,9,8,4);b('#733c37',1,8,14,2);
+   b('#a94f44',3,6,10,2);b('#d68364',5,4,6,2);b('#ebb898',7,3,2,1);
+   b('#684737',7,10,2,4);b(glow,4,10,2,2);b(glow,10,10,2,2);break;
+  case 'farm':
+   b('#715540',0,5,16,9);
+   for(let i=1;i<16;i+=4){b('#a8bf61',i,6,2,7);b('#d9cc75',i,6,1,5);}
+   break;
+  case 'lumberyard':
+   b('#70523b',0,8,16,5);b('#b58a58',1,7,12,2);b('#cda471',2,10,3,3);b('#cda471',7,9,3,3);b('#d7b981',12,10,3,3);
+   break;
+  case 'quarry':
+   b('#5c6875',0,9,16,5);b(stone,2,6,5,6);b('#ccd1c5',3,6,3,2);b('#77838a',9,8,6,5);b('#384652',7,11,5,3);
+   break;
+  case 'watchtower':
+   b('#464f5c',5,4,7,10);b(stone,6,5,5,8);b('#adbdbe',4,3,9,3);b('#4a5260',8,7,2,2);b(color,9,1,6,2);
+   break;
+  case 'roost':
+   b('#554961',1,9,14,5);b('#8f7099',3,6,10,7);b('#392e49',5,9,6,5);b('#d3aac0',4,5,2,3);b('#d3aac0',11,5,2,3);
+   break;
+  default:
+   b(wood,1,7,14,7);b('#cead78',2,8,12,5);b('#72516c',0,6,16,2);b('#ad8089',2,4,12,2);b('#526877',6,9,5,2);b(glow,3,9,2,2);
  }
- block('#403c43',1,4,10,7);block(base,2,5,8,5);block('#574438',5,7,2,4);
- block(color,0,4,12,2);block(color,2,3,8,1);block(color,4,2,4,1);
- block('#ffe5a7',3,7,1,1);block('#ffe5a7',8,7,1,1);
- if(type==='hall'||type==='watchtower'){block('#c3c0a2',6,0,1,3);block(color,7,0,4,2);}
- if(type==='forge'||type==='workshop')block('#57535a',8,1,2,4);
- if(type==='roost')block('#edb4cc',4,0,4,2);
 }

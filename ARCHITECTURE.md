@@ -31,3 +31,10 @@ Local module and stylesheet URLs carry a release query token. Worker sends a pro
 
 ### Visual3 startup ordering
 Render only overlays when ready and terrain exists. Schedule the next animation frame before drawing, isolate overlay exceptions, and keep latest inspection target to reject stale asynchronous responses. Persistent engine state shows protocol and runtime failures. No simulation rules or save schema changed.
+
+## War preview
+
+`src/world/combat.js` 每次移動週期選擇可交戰目標，依遊戲 tick 解算冷卻和遠程命中。投射物在發射時記錄目標、落點和預定到達時間；目標可走出落點，和平會取消未命中的攻擊。山脈和火山阻擋遠程射線。Worker 將效果事件隨位置封包同步，Canvas 繪製兵器及彈道。近戰、投射物、路徑、圍城進度和既有世界資訊一起保存在 JSON。
+`src/world/travel.js` 共用有限深度的區域路徑搜尋，供戰鬥追擊和城市探索使用。資料表中的射程、傷害、材料與駐守時間為遊戲平衡初值；長途繞行與跨海運輸仍屬後續範圍。
+
+Visual + War 合併沿用 Visual3 的 A*、交通、裝備及像素圖集。戰鬥使用同一套移動、兵種和裝備資料；舊版戰爭存檔的建築座標及飛行中的投射物可繼續使用。UI 由 `combat-effects.js` 繪製 Worker 傳來的近戰及遠程效果。
