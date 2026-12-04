@@ -1,4 +1,4 @@
-import {TERRAIN,SIZES,CHUNK,TICKS_PER_DAY} from '../../data/terrain.js?v=20261204-life2';
+import {TERRAIN,SIZES,CHUNK,TICKS_PER_DAY} from '../../data/terrain.js?v=20261205-war';
 export class World {
  constructor(size=256,name='新世界') {
   if(!SIZES.includes(size)) throw Error('Invalid world size');

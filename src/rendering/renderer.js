@@ -1,4 +1,4 @@
-import {TERRAIN,CHUNK} from '../../data/terrain.js?v=20261204-life2';
+import {TERRAIN,CHUNK} from '../../data/terrain.js?v=20261205-war';
 import {deposits,visibleResources} from '../../data/economy.js';
 import {drawResource} from './sprites.js';
 

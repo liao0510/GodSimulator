@@ -42,8 +42,11 @@ export const buildings = {
 };
 
 export const weapons = {
- 'stone blade': {zh:'石刃', en:'Stone blade', damage:4, cost:{wood:2,stone:3}, building:'workshop'},
- 'bronze blade': {zh:'青銅刃', en:'Bronze blade', damage:8, cost:{wood:2,copper:3,tin:1}, building:'workshop', tech:'bronze'},
- 'iron blade': {zh:'鐵劍', en:'Iron sword', damage:13, cost:{wood:2,iron:4,coal:1}, building:'forge', tech:'iron'},
- talons: {zh:'鍛造龍爪', en:'Forged talons', damage:15, cost:{iron:4,stone:4}, building:'roost', race:10},
+ 'stone blade': {zh:'石刃', en:'Stone blade', damage:4, range:1, cooldown:10, kind:'melee', cost:{wood:2,stone:3}, building:'workshop'},
+ 'bronze blade': {zh:'青銅刃', en:'Bronze blade', damage:8, range:1, cooldown:10, kind:'melee', cost:{wood:2,copper:3,tin:1}, building:'workshop', tech:'bronze'},
+ 'iron blade': {zh:'鐵劍', en:'Iron sword', damage:13, range:1, cooldown:10, kind:'melee', cost:{wood:2,iron:4,coal:1}, building:'forge', tech:'iron'},
+ 'longbow': {zh:'長弓', en:'Longbow', damage:10, range:6, cooldown:15, flight:8, kind:'arrow', cost:{wood:6,stone:2}, building:'workshop', tech:'bronze'},
+ 'rifle': {zh:'火藥步槍', en:'Rifle', damage:22, range:9, cooldown:15, flight:4, kind:'bullet', cost:{wood:4,iron:6,coal:3}, building:'forge', tech:'gun'},
+ 'pulse carbine': {zh:'脈衝槍', en:'Pulse carbine', damage:32, range:11, cooldown:10, flight:3, kind:'pulse', cost:{iron:10,copper:8,coal:5}, building:'forge', tech:'beam'},
+ talons: {zh:'鍛造龍爪', en:'Forged talons', damage:15, range:1, cooldown:10, kind:'melee', cost:{iron:4,stone:4}, building:'roost', race:10},
 };

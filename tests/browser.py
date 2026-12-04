@@ -4,7 +4,7 @@ from functools import partial
 from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
 from threading import Thread
 from playwright.sync_api import sync_playwright
-import os, re, json, tempfile
+import os, re, json, subprocess, tempfile
 root=Path(__file__).resolve().parents[1]
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(root.parent)))
 Thread(target=server.serve_forever,daemon=True).start()
@@ -94,5 +94,47 @@ with sync_playwright() as p:
     assert int(page.locator('#zoom').inner_text().removesuffix('%'))>=600
     assert not errors,errors
     print('PASS life preview: 34 original sprites, icon menus, Ore placement, 10× sprite movement, founding, construction, territory toggle and English')
+    fixture=subprocess.check_output(['node','--input-type=module','-e', r'''
+        import {LifeWorld} from './src/world/life.js';
+        const world=new LifeWorld(128,'War test',{natural:false,mode:'peace'});
+        world.paint({x:55,y:55,id:4,radius:50,shape:'square'});
+        world.spawn(0,58,55,3);
+        const red=world.found(world.units.slice());
+        world.spawn(3,61,55,2);
+        const defenders=world.units.slice(3), blue=world.found(defenders);
+        for(const u of defenders){u.hp=8;u.nextAttack=200;u.equip=['longbow'];}
+        world.units[1].job='soldier';world.units[1].x=59;world.units[1].equip=['longbow'];
+        world.units[2].job='soldier';world.units[2].equip=['pulse carbine'];
+        world.cities[0].sites.push({type:'forge',x:55,y:55});
+        world.diplomacy(red.id,blue.id,'war');
+        console.log(JSON.stringify(world.save()));
+    '''],cwd=root)
+    with tempfile.TemporaryDirectory() as tmp:
+        path=Path(tmp)/'war.json';path.write_bytes(fixture)
+        page.click('#saves');page.locator('#file').set_input_files(str(path))
+        page.wait_for_function("document.querySelector('#worldName').textContent==='War test'")
+    page.evaluate("""()=>{
+      window.warColors=new Set();
+      const stroke=CanvasRenderingContext2D.prototype.stroke;
+      CanvasRenderingContext2D.prototype.stroke=function(...args){
+        if(this.canvas.id==='map')warColors.add(this.strokeStyle);
+        return stroke.apply(this,args);
+      };
+    }""")
+    page.click('[data-speed="1"]')
+    page.wait_for_function("warColors.has('#f5de9d') && warColors.has('#6ef6fa')")
+    page.wait_for_function("document.querySelector('#events').textContent.includes('defeated Orc #')")
+    page.wait_for_function("document.querySelector('#events').textContent.includes('captured City')")
+    page.click('[data-speed="0"]')
+    assert page.evaluate("""async ()=>{
+      const {drawBuilding}=await import('./src/rendering/sprites.js');
+      const c=document.createElement('canvas');c.width=c.height=40;
+      const g=c.getContext('2d');
+      return new Set(['hall','house','forge'].map(type=>{
+        g.clearRect(0,0,40,40);drawBuilding(g,type,20,30,26,'#555555');return c.toDataURL();
+      })).size===3;
+    }""")
+    assert not errors,errors
+    print('PASS war preview: arrow and pulse effects, individual defeats, timed capture and distinct buildings')
     browser.close()
 server.shutdown()

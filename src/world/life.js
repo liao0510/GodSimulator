@@ -1,9 +1,11 @@
+import {resolveProjectiles,updateCombat} from './combat.js';
+import {explore} from './travel.js';
 import {buildings, visibleResources} from '../../data/economy.js';
-import {available, capacity, craftWeapon, developCity, movementTicks, planWork, resourceLayer, resourcePatch, supportsCity, validStep, weaponDamage} from './economy.js';
-import {World} from './world.js?v=20261204-life2';import {TERRAIN} from '../../data/terrain.js?v=20261204-life2';import {species,races,traits,tech,spells,resources} from '../../data/content.js?v=20261204-life2';
+import {available, capacity, craftWeapon, developCity, movementTicks, placeStarterHomes, planWork, resourceLayer, resourcePatch, supportsCity, validStep} from './economy.js';
+import {World} from './world.js?v=20261205-war';import {TERRAIN} from '../../data/terrain.js?v=20261205-war';import {species,races,traits,tech,spells,resources} from '../../data/content.js?v=20261205-war';
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));const dist=(a,b)=>Math.max(Math.abs(a.x-b.x),Math.abs(a.y-b.y));const stock=()=>Object.fromEntries(resources.map(k=>[k,0]));
 export class LifeWorld extends World{
- constructor(size=256,name='新世界',opts={}){super(size,name);this.opts={seed:'world',mode:'normal',natural:true,cap:2000,land:45,islands:4,rich:100,...opts};this.rng=2166136261;for(const c of String(this.opts.seed))this.rng=Math.imul(this.rng^c.charCodeAt(0),16777619)>>>0;this.units=[];this.nations=[];this.cities=[];this.history=[];this.stats=[];this.hazards=[];this.relations={};this.next=1;this.nodes={};this.placedResources={};this.kingdomNumbers=Array(races.length).fill(0);this.climate=[];this.lastDay=0;}
+ constructor(size=256,name='新世界',opts={}){super(size,name);this.opts={seed:'world',mode:'normal',natural:true,cap:2000,land:45,islands:4,rich:100,...opts};this.rng=2166136261;for(const c of String(this.opts.seed))this.rng=Math.imul(this.rng^c.charCodeAt(0),16777619)>>>0;this.units=[];this.nations=[];this.cities=[];this.history=[];this.stats=[];this.hazards=[];this.nextCombatEvent=1;this.projectiles=[];this.combatEffects=[];this.relations={};this.next=1;this.nodes={};this.placedResources={};this.kingdomNumbers=Array(races.length).fill(0);this.climate=[];this.lastDay=0;}
  rand(){this.rng=(Math.imul(1664525,this.rng)+1013904223)>>>0;return this.rng/4294967296;}
  log(zh,en=zh){this.history.push({day:Math.floor(this.tick/20),zh,en});if(this.history.length>2000)this.history.shift();}
  generate(){const n=this.size,centers=Array.from({length:clamp(+this.opts.islands||4,1,16)},()=>[.12+.76*this.rand(),.12+.76*this.rand()]);const phase=this.rand()*20;const scores=new Float32Array(n*n);for(let y=0;y<n;y++)for(let x=0;x<n;x++){let d=Infinity;for(const [a,b] of centers)d=Math.min(d,Math.hypot(x/n-a,y/n-b));scores[y*n+x]=d+.024*Math.sin(x*.13+phase)*Math.cos(y*.11)+.012*Math.sin(x*.37+y*.2); }const sorted=scores.slice().sort(),cut=sorted[Math.floor((scores.length-1)*clamp(+this.opts.land,5,90)/100)];for(let i=0;i<scores.length;i++){const x=i%n,y=i/n|0,h=cut-scores[i],r=this.rand();let t=h<-.025?0:h<0?1:h<.006?2:h>.17&&r>.35?5:y<n*.13?7:y>n*.72&&r>.35?6:r<.38?4:r<.40?9:3;if(t===3&&Math.abs(x/n-.5+.08*Math.sin(y*.05))<.006)t=8;this.terrain[i]=t;this.elevation[i]=TERRAIN[t].elevation;this.walk[i]=TERRAIN[t].walk;}this.revision++;}
@@ -51,7 +53,7 @@ export class LifeWorld extends World{
   const u=group[0],number=++this.kingdomNumbers[u.s],id=this.next++;
   const n={id,s:u.s,number,name:`${species[u.s].zh}王國 ${number}`,nameEn:`${species[u.s].en} Kingdom ${number}`,color:`hsl(${id*137.508%360},72%,63%)`,king:0,stock:stock(),tech:[],research:{},magic:[],mp:0,era:0,army:[],born:this.tick};
   const c={id:this.next++,n:n.id,s:u.s,x:u.x,y:u.y,name:`城 ${n.id}`,nameEn:`City ${n.id}`,houses:2,buildings:['hall'],sites:[],happy:80,loyalty:100};
-  this.nations.push(n);this.cities.push(c);
+  this.nations.push(n);this.cities.push(c);placeStarterHomes(this,c);
   for(const member of group){member.n=n.id;member.c=c.id;delete member.work;}
   this.king(n);
   this.log(`${n.name} 建立`,`${n.nameEn} founded`);
@@ -68,15 +70,36 @@ export class LifeWorld extends World{
   this.nodes[i+':'+m.key]=500;
   if(visibleResources.includes(m.key))this.placedResources[i]=m.key;
   this.mark(i);return;}if(m.action==='hazard'){if(this.index(m.x,m.y)>=0)this.hazards.push({id:m.id,x:m.x,y:m.y,r:clamp(m.radius||5,1,64),left:15});return;}if(m.action==='power'){for(const u of this.units.filter(u=>dist(u,m)<=m.radius/2)){if(m.id==='heal')u.hp=u.maxHp;if(m.id==='kill')u.hp=0;if(m.id==='bless')u.effect=1;if(m.id==='curse')u.effect=-1;}this.cleanup();return;}if(m.action==='settings'){this.opts.natural=!!m.natural;this.opts.mode=m.mode;this.opts.cap=clamp(+m.cap||2000,100,20000);return;}throw Error("Unknown life action: "+m.action);}
- cleanup(){this.units=this.units.filter(u=>u.hp>0);for(const n of this.nations)this.king(n);for(const n of this.nations.filter(n=>!n.king)){this.log(`${n.name} 滅亡`,`${n.name} fallen`);for(const u of this.units.filter(u=>u.n===n.id)){u.n=0;u.c=0;}this.cities=this.cities.filter(c=>c.n!==n.id);}this.nations=this.nations.filter(n=>n.king);}
+ cleanup(){
+  this.combatEffects=this.combatEffects.filter(e=>this.tick-e.start<=20);
+  this.units=this.units.filter(u=>u.hp>0);
+  for(const n of this.nations)this.king(n);
+  const living=this.nations.filter(n=>n.king||this.cities.some(c=>c.n===n.id)&&
+   this.nations.some(other=>this.relation(n.id,other.id)==='war'&&other.king));
+  const ids=new Set(living.map(n=>n.id));
+  for(const n of this.nations)if(!ids.has(n.id))this.log(`${n.name} 滅亡`,`${n.nameEn??n.name} fell`);
+  for(const u of this.units)if(u.n&&!ids.has(u.n)){u.n=0;u.c=0;}
+  this.cities=this.cities.filter(c=>ids.has(c.n));
+  if(living.length!==this.nations.length){
+   for(const key of Object.keys(this.relations)){
+    const [a,b]=key.split(':').map(Number);
+    if(!ids.has(a)||!ids.has(b))delete this.relations[key];
+   }
+  }
+  this.nations=living;
+ }
  step(count=1){
   if(!this.speed)return;
   for(let j=0;j<count;j++){
    this.tick++;
+   resolveProjectiles(this);
    if(this.tick%movementTicks===0){
+    const busy=updateCombat(this);
     const cities=new Map(this.cities.map(c=>[c.id,c]));
     for(const u of this.units){
+     if(u.hp<=0||busy.has(u.id))continue;
      const c=cities.get(u.c);
+     delete u.combatTarget;
      const onLand=this.walk[this.index(u.x,u.y)];
      if(u.s===10&&u.energy<30&&onLand){u.energy=Math.min(100,u.energy+10);continue;}
      if(u.combatUntil>this.tick||u.workUntil>this.tick)continue;
@@ -87,10 +110,10 @@ export class LifeWorld extends World{
       else u.work.route.pop();
       continue;
      }
-     let target=c&&dist(u,c)>6?c:null;
-     if(u.job==='soldier'&&u.n){const enemy=this.cities.find(a=>this.relation(u.n,a.n)==='war');if(enemy)target=enemy;}
-     this.move(u,target);
+     if(u.s<11)explore(this,u,c);
+     else this.move(u,null);
     }
+    if(this.units.some(u=>u.hp<=0))this.cleanup();
    }
    if(this.tick%20===0)this.day();
   }
@@ -106,7 +129,7 @@ export class LifeWorld extends World{
  let prey=this.units.find(a=>a.id!==u.id&&a.s>=11&&species[a.s].diet==='herb'&&a.hp>0&&dist(a,u)<=1);
  if(prey){prey.hp-=s.str;u.food=Math.min(100,u.food+8);u.combatUntil=this.tick+7;u.combatDirection=Math.sign(prey.x-u.x);}
  }
- if(n&&!['soldier','king'].includes(u.job)){
+ if(n&&!['soldier','king'].includes(u.job)&&!['march','pursue','attack','retreat'].includes(u.action)){
   if(!u.work||u.work.revision!==this.navRevision||available(this,this.index(u.work.x,u.work.y),u.work.key)===0){
    u.work=planWork(this,u,n,c);
   }
@@ -115,15 +138,16 @@ export class LifeWorld extends World{
     ||(!['food','water','wood'].includes(key)&&c?.buildings.includes('quarry'))?2:0);
    const amount=this.take(i,key,4+bonus);
    n.stock[key]+=amount;u.xp+=amount*.2;u.skill+=amount*.01;u.action=key;
-   if(amount)u.workUntil=this.tick+7;
+   if(amount)u.workUntil=this.tick+5;
+   delete u.work;
   }else u.action=u.work?'travel':'explore';
  }
- if(u.food<85){let v=n?Math.min(n.stock.food,5):this.take(i,'food',5);if(n)n.stock.food-=v;if(!v)v=this.take(i,'food',3);u.food+=v;}if(u.water<85){let v=n?Math.min(n.stock.water,5):this.take(i,'water',5);if(n)n.stock.water-=v;if(!v)v=this.take(i,'water',3);u.water+=v;}u.food=clamp(u.food,0,100);u.water=clamp(u.water,0,100);let cl=this.climate[(u.y>>5)*(this.size>>5)+(u.x>>5)],temp=cl?.temp??20;let harm=(u.food<=0||u.water<=0?2:0)+(temp<0&&!u.traits.includes(4)&&u.s!==7?1:0)+(temp>38&&!u.traits.includes(5)&&![4,9,10].includes(u.s)?1:0);u.hp=clamp(u.hp-harm+(harm?0:.15)+u.effect*.2,0,u.maxHp);if(s.life&&u.age>s.life*360&&!u.traits.includes(13))u.hp=0;u.happy=clamp(u.happy+(harm?-2:.1)+u.effect*.1,0,100);u.level=1+Math.floor(Math.sqrt(u.xp/10));if(c&&n&&u.job==='soldier'){let enemy=this.units.find(a=>a.hp>0&&a.n&&this.relation(u.n,a.n)==='war'&&dist(a,u)<=1);if(enemy){enemy.hp-=s.str+weaponDamage(u)+(c.buildings.includes('watchtower')&&dist(u,c)<=4?3:0);u.xp+=2;u.combatUntil=this.tick+7;u.combatDirection=Math.sign(enemy.x-u.x);}let city=this.cities.find(a=>this.relation(u.n,a.n)==='war'&&dist(a,u)<=2);if(city&&!this.units.some(a=>a.n===city.n&&a.job==='soldier'&&a.hp>0&&dist(a,city)<5)){let old=city.n;city.n=n.id;city.loyalty=45;for(const a of this.units.filter(a=>a.c===city.id))a.n=n.id;this.log(`${n.name} 占領 ${city.name}`);}}if(day%30===0&&u.hp>0&&u.food>75&&u.water>75&&u.happy>60&&u.age>=18*360&&this.rand()<(u.s===10?.025:.12)&&(!c||this.units.filter(a=>a.c===c.id).length<c.houses*8)&&this.units.length<this.opts.cap){let before=this.units.length;if(this.spawn(u.s,u.x,u.y,1,3)){let baby=this.units[before];baby.age=0;baby.n=u.n;baby.c=u.c;u.food-=15;u.water-=10;}}}
+ if(u.food<85){let v=n?Math.min(n.stock.food,5):this.take(i,'food',5);if(n)n.stock.food-=v;if(!v)v=this.take(i,'food',3);u.food+=v;}if(u.water<85){let v=n?Math.min(n.stock.water,5):this.take(i,'water',5);if(n)n.stock.water-=v;if(!v)v=this.take(i,'water',3);u.water+=v;}u.food=clamp(u.food,0,100);u.water=clamp(u.water,0,100);let cl=this.climate[(u.y>>5)*(this.size>>5)+(u.x>>5)],temp=cl?.temp??20;let harm=(u.food<=0||u.water<=0?2:0)+(temp<0&&!u.traits.includes(4)&&u.s!==7?1:0)+(temp>38&&!u.traits.includes(5)&&![4,9,10].includes(u.s)?1:0);u.hp=clamp(u.hp-harm+(harm?0:.15)+u.effect*.2,0,u.maxHp);if(s.life&&u.age>s.life*360&&!u.traits.includes(13))u.hp=0;u.happy=clamp(u.happy+(harm?-2:.1)+u.effect*.1,0,100);u.level=1+Math.floor(Math.sqrt(u.xp/10));if(day%30===0&&!c?.siege&&u.hp>0&&u.food>75&&u.water>75&&u.happy>60&&u.age>=18*360&&this.rand()<(u.s===10?.025:.12)&&(!c||this.units.filter(a=>a.c===c.id).length<c.houses*8)&&this.units.length<this.opts.cap){let before=this.units.length;if(this.spawn(u.s,u.x,u.y,1,3)){let baby=this.units[before];baby.age=0;baby.n=u.n;baby.c=u.c;u.food-=15;u.water-=10;}}}
  for(const n of this.nations){let pop=this.units.filter(u=>u.n===n.id),cities=this.cities.filter(c=>c.n===n.id);for(let i=0;i<pop.length;i++){
  let u=pop[i];
  if(day%10===0||u.id===n.king){
   const job=u.id===n.king?'king':i%6===1?'wood':i%6===2?'mine':
-   i%6===3?'water':i%6===5&&n.stock.food>=pop.length?'soldier':'gather';
+   i%6===3?'water':i%6===5&&(n.stock.food>=pop.length||this.nations.some(other=>this.relation(n.id,other.id)==='war'))?'soldier':'gather';
   if(u.job!==job){u.job=job;delete u.work;}
  }
  if(day%5===0)craftWeapon(u,n,cities.find(c=>c.id===u.c));
@@ -136,8 +160,8 @@ export class LifeWorld extends World{
  if(day%30===0){for(let i=0;i<this.nations.length;i++)for(let j=i+1;j<this.nations.length;j++){let a=this.nations[i],b=this.nations[j],ca=this.cities.find(c=>c.n===a.id),cb=this.cities.find(c=>c.n===b.id);if(!ca||!cb||dist(ca,cb)>40||this.relation(a.id,b.id)!=='peace')continue;if(this.opts.mode!=='peace'&&this.rand()<(races[a.s].aggression+races[b.s].aggression)/4000*(this.opts.mode==='chaos'?3:1))this.diplomacy(a.id,b.id,'war');else if(Math.abs(a.era-b.era)<=1){let t=tech.find(t=>a.tech.includes(t.id)&&!b.tech.includes(t.id)&&t.pre.every(p=>b.tech.includes(p))&&t.field!=='dragon');if(t&&b.stock.food>=5){b.stock.food-=5;a.stock.food+=5;this.unlock(b,t.id);}}}if(this.opts.natural&&this.rand()<(this.opts.mode==='chaos'?.35:.06))this.hazards.push({id:Math.floor(this.rand()*14),x:Math.floor(this.rand()*this.size),y:Math.floor(this.rand()*this.size),r:8,left:10});this.stats.push({day,pop:this.units.length,nations:this.nations.length,races:races.map(r=>this.units.filter(u=>u.s===r.id).length)});if(this.stats.length>1000)this.stats.shift();}
  for(const h of this.hazards){for(const u of this.units.filter(u=>dist(u,h)<=h.r)){u.hp-=h.id===7?20:2;if(h.id===9&&u.hp<10)u.s=31;}if(h.left===15&&[0,2,7,12].includes(h.id))this.paint({x:h.x,y:h.y,radius:Math.min(h.r,64),id:h.id===12?11:h.id===2?10:6});h.left--;}this.hazards=this.hazards.filter(h=>h.left>0);this.cleanup();}
  view(){return {units:this.units.map(({work,...u})=>u),nations:this.nations.map(n=>({...n,pop:this.units.filter(u=>u.n===n.id&&u.s===n.s).length,subjects:this.units.filter(u=>u.n===n.id&&u.s!==n.s).length})),cities:this.cities,history:this.history.slice(-30),stats:this.stats,hazards:this.hazards,relations:this.relations,opts:this.opts};}
- save(){return {...super.save(),gameVersion:'1.0-preview',life:{opts:this.opts,rng:this.rng,units:this.units,nations:this.nations,cities:this.cities,history:this.history,stats:this.stats,hazards:this.hazards,relations:this.relations,next:this.next,nodes:this.nodes,placedResources:this.placedResources,kingdomNumbers:this.kingdomNumbers,climate:this.climate,navRevision:this.navRevision}};}
- static load(s){let base=World.load({...s,gameVersion:'0.1.0'}),w=new LifeWorld(base.size,base.name,s.life?.opts);Object.assign(w,base);if(s.life){for(const k of ['rng','units','nations','cities','history','stats','hazards','relations','next','nodes','placedResources','kingdomNumbers','climate'])if(s.life[k]!==undefined)w[k]=s.life[k];w.climatePrevious=w.climate;if(!Array.isArray(w.units)||w.units.length>20000||w.units.some(u=>!species[u.s]||w.index(u.x,u.y)<0||!Number.isFinite(u.hp)))throw Error('Invalid entities');
+ save(){return {...super.save(),gameVersion:'1.0-preview',life:{opts:this.opts,rng:this.rng,units:this.units,nations:this.nations,cities:this.cities,history:this.history,stats:this.stats,hazards:this.hazards,relations:this.relations,next:this.next,nodes:this.nodes,placedResources:this.placedResources,kingdomNumbers:this.kingdomNumbers,climate:this.climate,navRevision:this.navRevision,nextCombatEvent:this.nextCombatEvent,projectiles:this.projectiles,combatEffects:this.combatEffects}};}
+ static load(s){let base=World.load({...s,gameVersion:'0.1.0'}),w=new LifeWorld(base.size,base.name,s.life?.opts);Object.assign(w,base);if(s.life){for(const k of ['rng','units','nations','cities','history','stats','hazards','relations','next','nodes','placedResources','kingdomNumbers','climate','nextCombatEvent','projectiles','combatEffects'])if(s.life[k]!==undefined)w[k]=s.life[k];w.climatePrevious=w.climate;if(!Array.isArray(w.units)||w.units.length>20000||w.units.some(u=>!species[u.s]||w.index(u.x,u.y)<0||!Number.isFinite(u.hp)))throw Error('Invalid entities');
  if(!s.life.kingdomNumbers){
   for(const n of w.nations){
    n.number=++w.kingdomNumbers[n.s];
@@ -150,6 +174,7 @@ export class LifeWorld extends World{
   if(amount>0&&visibleResources.includes(key)&&capacity(w,+i,key)===0)w.placedResources[i]=key;
  }
  for(const c of w.cities){
+  const legacy=!s.life.nextCombatEvent;
   c.sites??=[];
   if(!Array.isArray(c.buildings)||!Array.isArray(c.sites)||c.sites.some(site=>
    !Object.hasOwn(buildings,site.type)||w.index(site.x,site.y)<0)||
@@ -157,6 +182,7 @@ export class LifeWorld extends World{
    w.index(c.project.x,c.project.y)<0||!Number.isInteger(c.project.left)||c.project.left<1))
    throw Error('Invalid city sites or construction');
   c.buildings=c.buildings.filter(type=>Object.hasOwn(buildings,type));
+  if(legacy)placeStarterHomes(w,c);
  }
  w.navRevision=s.life.navRevision??0;
  }return w;}

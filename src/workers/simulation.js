@@ -1,7 +1,7 @@
 import {movementTicks} from '../world/economy.js';
-import {LifeWorld as World} from '../world/life.js?v=20261204-life2';import {Scheduler} from '../core/clock.js?v=20261204-life2';
+import {LifeWorld as World} from '../world/life.js?v=20261205-war';import {Scheduler} from '../core/clock.js?v=20261205-war';
 let world=new World(),scheduler=new Scheduler(),lastReport=performance.now(),count=0;
-function full(){postMessage({type:'protocol',version:'20261204-life2'});const terrain=world.terrain.slice(), resources=world.resourceLayer();postMessage({type:'world',...world.snapshot(),terrain,resources},[terrain.buffer,resources.buffer]);}
+function full(){postMessage({type:'protocol',version:'20261205-war'});const terrain=world.terrain.slice(), resources=world.resourceLayer();postMessage({type:'world',...world.snapshot(),terrain,resources},[terrain.buffer,resources.buffer]);}
 function patches(){const patches=world.patches();if(patches.length)postMessage({type:'patch',patches,revision:world.revision},patches.flatMap(p=>[p.terrain.buffer,p.resources.buffer]));}
 function status(){postMessage({type:'status',...world.snapshot(),life:world.view(),clock:world.clock()});motion();}
 function motion(){
@@ -11,7 +11,7 @@ function motion(){
   const action=u.combatUntil>world.tick?2:u.workUntil>world.tick?1:0;
   units.set([u.id,u.x,u.y,u.s,action,u.combatDirection??0],i*6);
  }
- postMessage({type:'motion',units,tick:world.tick,speed:world.speed},[units.buffer]);
+ postMessage({type:'motion',units,tick:world.tick,speed:world.speed,effects:world.combatEffects.filter(e=>world.tick-e.start<=16)},[units.buffer]);
 }
 self.onmessage=({data:m})=>{try{switch(m.type){case 'new':world=new World(m.size,m.name,m.opts);if(m.mode!==undefined&&m.mode!=="blank")world.generate();if(m.mode==="full"){for(const r of m.opts.species||[]){for(let j=0;j<100;j++){let x=Math.floor(world.rand()*world.size),y=Math.floor(world.rand()*world.size);if(world.spawn(r,x,y,m.opts.initial||15,8)>=5)break;}}for(const r of [11,12,13,14,16,23,26])for(let j=0;j<40;j++){if(world.spawn(r,Math.floor(world.rand()*world.size),Math.floor(world.rand()*world.size),5,5))break;}}scheduler.reset();full();status();break;case 'life':{
  const result=world.command(m);
